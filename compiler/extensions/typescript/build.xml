@@ -1,0 +1,79 @@
+<project name="zserio_typescript" basedir="." default="jar">
+    <property name="zserio_extensions.build_dir" location="../../../build/compiler/extensions"/>
+    <property name="zserio_extensions.install_dir" location="../../../distr/zserio_libs"/>
+    <property name="zserio_typescript.build_dir"
+            location="${zserio_extensions.build_dir}/typescript/${ant.java.version}"/>
+    <property name="zserio_typescript.install_dir" location="${zserio_extensions.install_dir}"/>
+    <property name="zserio_core.jar_file"
+            location="${zserio_extensions.build_dir}/../core/${ant.java.version}/jar/zserio_core.jar"/>
+    <property name="classes_dir" location="${zserio_typescript.build_dir}/classes"/>
+    <property name="jar_dir" location="${zserio_typescript.build_dir}/jar"/>
+    <property name="javadocs_dir" location="${zserio_typescript.build_dir}/javadocs"/>
+
+    <loadfile property="zserio_typescript.version" encoding="UTF-8"
+            srcFile="src/zserio/extension/typescript/TypeScriptExtensionVersion.java">
+        <filterchain>
+            <striplinebreaks/>
+            <tokenfilter>
+                <replaceregex pattern='.*TYPESCRIPT_EXTENSION_VERSION_STRING\s*=\s*"([^"]+)".*'
+                        replace="\1"/>
+            </tokenfilter>
+        </filterchain>
+    </loadfile>
+
+    <target name="clean">
+        <delete dir="${zserio_typescript.build_dir}"/>
+    </target>
+
+    <target name="compile">
+        <mkdir dir="${classes_dir}"/>
+        <depend srcdir="src" destdir="${classes_dir}" cache="${zserio_typescript.build_dir}/depend-cache"/>
+        <javac srcdir="src" destdir="${classes_dir}" debug="on" encoding="UTF-8" includeAntRuntime="false"
+                classpath="${zserio_core.jar_file}">
+            <compilerarg value="-Xlint:all"/>
+            <compilerarg value="-Werror"/>
+        </javac>
+    </target>
+
+    <target name="javadocs">
+        <javadoc destdir="${javadocs_dir}" failonerror="true" failonwarning="true"
+                classpath="${zserio_core.jar_file}" encoding="UTF-8">
+            <arg value="-Xdoclint:-missing"/>
+            <fileset dir="src" includes="**/*.java"/>
+        </javadoc>
+    </target>
+
+    <target name="jar" depends="compile,javadocs">
+        <mkdir dir="${jar_dir}"/>
+        <copy todir="${zserio_typescript.build_dir}/metainf">
+            <fileset dir="metainf"/>
+        </copy>
+        <jar destfile="${jar_dir}/zserio_typescript.jar" basedir="${classes_dir}">
+            <zipfileset dir="freemarker" includes="*.ftl" prefix="freemarker/typescript"/>
+            <manifest>
+                <attribute name="Implementation-Version" value="${zserio_typescript.version}"/>
+            </manifest>
+            <metainf dir="${zserio_typescript.build_dir}/metainf"/>
+        </jar>
+        <jar destfile="${jar_dir}/zserio_typescript_sources.jar" basedir="src"/>
+        <jar destfile="${jar_dir}/zserio_typescript_javadocs.jar" basedir="${javadocs_dir}"/>
+    </target>
+
+    <target name="install" depends="jar">
+        <copy todir="${zserio_typescript.install_dir}">
+            <fileset dir="${jar_dir}" includes="*.jar"/>
+        </copy>
+    </target>
+
+    <target name="clang_format" depends="install" if="clang_format.exec_file">
+        <apply executable="${clang_format.exec_file}" failonerror="true">
+            <arg value="--style=file"/>
+            <arg value="--dry-run"/>
+            <arg value="--Werror"/>
+            <srcfile/>
+            <fileset dir="src" includes="**/*.java"/>
+        </apply>
+    </target>
+
+    <target name="test" depends="clang_format"/>
+</project>

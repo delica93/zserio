@@ -273,6 +273,8 @@ Package can be the combination of:
     java_rt                  Zserio Java extension runtime library.
     python                   Zserio Python extension.
     python_rt                Zserio Python extensions runtime library.
+    typescript               Zserio TypeScript extension (opt-in).
+    typescript_rt            Zserio TypeScript runtime npm package (opt-in).
     xml                      Zserio XML extension.
     doc                      Zserio Documentation extension.
     zserio                   Zserio bundle (Zserio Core packed together with all already built extensions).
@@ -302,7 +304,7 @@ EOF
 # 3 - Environment help switch is present. Arguments after help switch have not been checked.
 parse_arguments()
 {
-    local NUM_OF_ARGS=11
+    local NUM_OF_ARGS=16
     exit_if_argc_lt $# ${NUM_OF_ARGS}
     local PARAM_ANT_TASK_OUT="$1"; shift
     local PARAM_CORE_OUT="$1"; shift
@@ -312,6 +314,8 @@ parse_arguments()
     local PARAM_JAVA_RUNTIME_OUT="$1"; shift
     local PARAM_PYTHON_OUT="$1"; shift
     local PARAM_PYTHON_RUNTIME_OUT="$1"; shift
+    local PARAM_TYPESCRIPT_OUT="$1"; shift
+    local PARAM_TYPESCRIPT_RUNTIME_OUT="$1"; shift
     local PARAM_XML_OUT="$1"; shift
     local PARAM_DOC_OUT="$1"; shift
     local PARAM_ZSERIO_OUT="$1"; shift
@@ -326,6 +330,8 @@ parse_arguments()
     eval ${PARAM_JAVA_RUNTIME_OUT}=0
     eval ${PARAM_PYTHON_OUT}=0
     eval ${PARAM_PYTHON_RUNTIME_OUT}=0
+    eval ${PARAM_TYPESCRIPT_OUT}=0
+    eval ${PARAM_TYPESCRIPT_RUNTIME_OUT}=0
     eval ${PARAM_XML_OUT}=0
     eval ${PARAM_DOC_OUT}=0
     eval ${PARAM_ZSERIO_OUT}=0
@@ -417,6 +423,14 @@ parse_arguments()
                 eval ${PARAM_PYTHON_RUNTIME_OUT}=1
                 ;;
 
+            "typescript")
+                eval ${PARAM_TYPESCRIPT_OUT}=1
+                ;;
+
+            "typescript_rt")
+                eval ${PARAM_TYPESCRIPT_RUNTIME_OUT}=1
+                ;;
+
             "xml")
                 eval ${PARAM_XML_OUT}=1
                 ;;
@@ -459,6 +473,8 @@ parse_arguments()
           ${!PARAM_JAVA_RUNTIME_OUT} == 0 &&
           ${!PARAM_PYTHON_OUT} == 0 &&
           ${!PARAM_PYTHON_RUNTIME_OUT} == 0 &&
+          ${!PARAM_TYPESCRIPT_OUT} == 0 &&
+          ${!PARAM_TYPESCRIPT_RUNTIME_OUT} == 0 &&
           ${!PARAM_XML_OUT} == 0 &&
           ${!PARAM_DOC_OUT} == 0 &&
           ${!PARAM_ZSERIO_OUT} == 0 &&
@@ -486,6 +502,8 @@ main()
     local PARAM_JAVA_RUNTIME
     local PARAM_PYTHON
     local PARAM_PYTHON_RUNTIME
+    local PARAM_TYPESCRIPT
+    local PARAM_TYPESCRIPT_RUNTIME
     local PARAM_XML
     local PARAM_DOC
     local PARAM_ZSERIO
@@ -494,6 +512,7 @@ main()
     local SWITCH_PURGE
     parse_arguments PARAM_ANT_TASK PARAM_CORE PARAM_CPP PARAM_CPP_TARGET_ARRAY \
                     PARAM_JAVA PARAM_JAVA_RUNTIME PARAM_PYTHON PARAM_PYTHON_RUNTIME \
+                    PARAM_TYPESCRIPT PARAM_TYPESCRIPT_RUNTIME \
                     PARAM_XML PARAM_DOC PARAM_ZSERIO PARAM_OUT_DIR SWITCH_CLEAN SWITCH_PURGE "$@"
     local PARSE_RESULT=$?
     if [ ${PARSE_RESULT} -eq 2 ] ; then
@@ -518,6 +537,7 @@ main()
           ${PARAM_JAVA} != 0 ||
           ${PARAM_JAVA_RUNTIME} != 0 ||
           ${PARAM_PYTHON} != 0 ||
+          ${PARAM_TYPESCRIPT} != 0 ||
           ${PARAM_XML} != 0 ||
           ${PARAM_DOC} != 0 ||
           ${PARAM_ZSERIO} != 0 ]] ; then
@@ -586,7 +606,7 @@ main()
 
     # build Zserio core
     if [[ ${PARAM_CORE} == 1 || ${PARAM_CPP} == 1 || ${PARAM_JAVA} == 1 || ${PARAM_PYTHON} == 1 ||
-            ${PARAM_XML} == 1 ||  ${PARAM_DOC} == 1 || ${PARAM_ZSERIO} == 1 ]] ; then
+            ${PARAM_TYPESCRIPT} == 1 || ${PARAM_XML} == 1 || ${PARAM_DOC} == 1 || ${PARAM_ZSERIO} == 1 ]] ; then
         echo "${ACTION_DESCRIPTION} Zserio compiler core."
         echo
         compile_java "${ZSERIO_PROJECT_ROOT}/compiler/core/build.xml" ZSERIO_ANT_PROPS[@] ${JAVA_TARGET}
@@ -725,6 +745,28 @@ main()
             fi
         fi
         echo
+    fi
+
+    if [[ ${PARAM_TYPESCRIPT} == 1 ]] ; then
+        echo "${ACTION_DESCRIPTION} Zserio TypeScript extension."
+        compile_java "${ZSERIO_PROJECT_ROOT}/compiler/extensions/typescript/build.xml" EXTENSION_ANT_PROPS[@] \
+                ${JAVA_TARGET} || return 1
+    fi
+
+    if [[ ${PARAM_TYPESCRIPT_RUNTIME} == 1 ]] ; then
+        echo "${ACTION_DESCRIPTION} Zserio TypeScript runtime library."
+        local TYPESCRIPT_RUNTIME_ROOT="${ZSERIO_PROJECT_ROOT}/compiler/extensions/typescript/runtime"
+        local TYPESCRIPT_RUNTIME_DISTR_DIR="${ZSERIO_DISTR_DIR}/runtime_libs/typescript"
+        if [[ ${SWITCH_CLEAN} == 1 ]] ; then
+            rm -rf "${TYPESCRIPT_RUNTIME_ROOT}/dist"
+        else
+            mkdir -p "${TYPESCRIPT_RUNTIME_DISTR_DIR}" || return 1
+            (
+                cd "${TYPESCRIPT_RUNTIME_ROOT}" && npm ci && npm test && \
+                        cp "${ZSERIO_PROJECT_ROOT}/LICENSE" dist/ && \
+                        npm pack --pack-destination "${TYPESCRIPT_RUNTIME_DISTR_DIR}"
+            ) || return 1
+        fi
     fi
 
     # build Zserio XML extension

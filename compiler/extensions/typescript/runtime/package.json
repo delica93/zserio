@@ -1,0 +1,25 @@
+{
+  "name": "@zserio/runtime",
+  "version": "0.1.0",
+  "description": "Binary serialization runtime for generated Zserio TypeScript code",
+  "license": "BSD-3-Clause",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "test": "npm run build && node --test",
+    "test:integration": "npm run build && node integration/generate.mjs && tsc -p integration && node --test integration/dist/binary.js"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.43",
+    "typescript": "^7.0.2"
+  }
+}

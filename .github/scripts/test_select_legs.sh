@@ -18,7 +18,7 @@ check()
 
     local EXPECTED=""
     local LEG
-    for LEG in zserio cpp java python doc xml ; do
+    for LEG in zserio cpp java python typescript doc xml ; do
         local VALUE=false
         if [[ " ${EXPECTED_LEGS} " == *" ${LEG} "* ]] ; then
             VALUE=true
@@ -63,11 +63,14 @@ check_run()
     fi
 }
 
-ALL="zserio cpp java python doc xml"
+ALL="zserio cpp java python typescript doc xml"
 
 check "python extension only runs python legs" "zserio python" \
         compiler/extensions/python/runtime/src/zserio/__init__.py \
         compiler/extensions/python/freemarker/api.py.ftl
+check "typescript runtime and generator run typescript legs" "zserio typescript" \
+        compiler/extensions/typescript/runtime/src/index.ts \
+        compiler/extensions/typescript/freemarker/Package.ts.ftl
 check "docs only runs no legs" "none" \
         doc/ZserioUserGuide.md README.md compiler/extensions/python/README.md LICENSE CNAME
 check "compiler core runs all legs" "${ALL}" compiler/core/src/zserio/tools/ZserioTool.java

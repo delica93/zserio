@@ -46,6 +46,8 @@ Zserio supports the following code generators:
   and [performance](https://github.com/ndsev/zserio-protobuf-benchmarks)
 - [Java Generator](compiler/extensions/java/README.md) together with [runtime library](https://zserio.org/doc/runtime/latest/java)
 - [Python Generator](compiler/extensions/python/README.md) together with [runtime library](https://zserio.org/doc/runtime/latest/python)
+- [TypeScript Generator and runtime](compiler/extensions/typescript/README.md) for binary serialization
+  (experimental, opt-in source build)
 
 In addition to these, Zserio provides specialized text generators for documentation and export
 
@@ -89,6 +91,7 @@ You can find the detailed quick start tutorial in their respective repositories:
 - [C++ Tutorial](https://github.com/ndsev/zserio-tutorial-cpp#zserio-c-quick-start-tutorial)
 - [Java Tutorial](https://github.com/ndsev/zserio-tutorial-java#zserio-java-quick-start-tutorial)
 - [Python Tutorial](https://github.com/ndsev/zserio-tutorial-python#zserio-python-quick-start-tutorial)
+- [TypeScript Quick Start](compiler/extensions/typescript/README.md#quick-start)
 
 Or try [Interactive Zserio Compiler](https://share.streamlit.io/zserio-streamlit/zserio-streamlit/interactive_zserio.py)
 based on [Streamlit](https://streamlit.io).

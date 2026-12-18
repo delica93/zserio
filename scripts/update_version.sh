@@ -193,9 +193,11 @@ update_bin_version()
     local CPP_EXTENSION_VERSION_FILE="${ZSERIO_PROJECT_ROOT}/compiler/extensions/cpp/src/zserio/extension/cpp/CppExtensionVersion.java"
     local JAVA_EXTENSION_VERSION_FILE="${ZSERIO_PROJECT_ROOT}/compiler/extensions/java/src/zserio/extension/java/JavaExtensionVersion.java"
     local PYTHON_EXTENSION_VERSION_FILE="${ZSERIO_PROJECT_ROOT}/compiler/extensions/python/src/zserio/extension/python/PythonExtensionVersion.java"
+    local TYPESCRIPT_EXTENSION_VERSION_FILE="${ZSERIO_PROJECT_ROOT}/compiler/extensions/typescript/src/zserio/extension/typescript/TypeScriptExtensionVersion.java"
     local VERSION_FILES="${CPP_EXTENSION_VERSION_FILE}
                          ${JAVA_EXTENSION_VERSION_FILE}
-                         ${PYTHON_EXTENSION_VERSION_FILE}"
+                         ${PYTHON_EXTENSION_VERSION_FILE}
+                         ${TYPESCRIPT_EXTENSION_VERSION_FILE}"
 
     # get old version string
     local OLD_VERSION_STRING=`grep -r '# Zserio Encoding Guide' "${ENCODING_GUIDE_DOC}" | cut -d' ' -f5`
@@ -430,6 +432,38 @@ update_python_version()
     return 0
 }
 
+# Update the generator and both npm manifests together.
+update_typescript_version()
+{
+    exit_if_argc_ne $# 4
+    local ZSERIO_PROJECT_ROOT="$1"; shift
+    local NEW_VERSION_STRING="$1"; shift
+    local SWITCH_COMMIT="$1"; shift
+    local NUM_UPDATED_FILES_OUT="$1"; shift
+
+    local ROOT="${ZSERIO_PROJECT_ROOT}/compiler/extensions/typescript"
+    local VERSION_FILE="${ROOT}/src/zserio/extension/typescript/TypeScriptExtensionVersion.java"
+    if [[ ! "${NEW_VERSION_STRING}" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9]+)?$ ]] ; then
+        stderr_echo "Expected an explicit TypeScript extension version, e.g. 1.0.0!"
+        return 1
+    fi
+    local OLD_VERSION_STRING
+    OLD_VERSION_STRING=$(grep TYPESCRIPT_EXTENSION_VERSION_STRING "${VERSION_FILE}" | cut -d'"' -f2)
+    if [[ -z "${OLD_VERSION_STRING}" ]] ; then
+        stderr_echo "Failed to grep TypeScript extension version!"
+        return 1
+    fi
+
+    (cd "${ROOT}/runtime" && npm version --no-git-tag-version --ignore-scripts --allow-same-version \
+            "${NEW_VERSION_STRING}") || return 1
+    update_version_string_in_src_file "${VERSION_FILE}" "TYPESCRIPT_EXTENSION_VERSION_STRING" \
+            "${OLD_VERSION_STRING}" "${NEW_VERSION_STRING}" || return 1
+
+    commit_updated_files "${VERSION_FILE} ${ROOT}/runtime/package.json ${ROOT}/runtime/package-lock.json" \
+            "${NEW_VERSION_STRING}" ${SWITCH_COMMIT} "TypeScript extension" || return 1
+    eval ${NUM_UPDATED_FILES_OUT}="3"
+}
+
 # Update documentation extension version in local copy of Git repository.
 update_doc_version()
 {
@@ -532,6 +566,7 @@ Type of the version can be one of:
     cpp            Zserio C++ generator version.
     java           Zserio Java generator version.
     python         Zserio Python generator version.
+    typescript     Zserio TypeScript generator and runtime version.
     doc            Zserio documentation generator version.
     xml            Zserio XML generator version.
 
@@ -660,6 +695,11 @@ main()
 
         "python")
             update_python_version "${ZSERIO_PROJECT_ROOT}" "${NEW_VERSION_STRING}" ${SWITCH_COMMIT} \
+                    NUM_UPDATED_FILES
+            ;;
+
+        "typescript")
+            update_typescript_version "${ZSERIO_PROJECT_ROOT}" "${NEW_VERSION_STRING}" ${SWITCH_COMMIT} \
                     NUM_UPDATED_FILES
             ;;
 

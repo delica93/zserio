@@ -22,8 +22,8 @@ How to propose a change, the coding style and the review are described in the
 | Path | Content |
 |------|---------|
 | `compiler/core` | zserio core: the ANTLR grammar, the parser, the AST, the checks and the extension loading |
-| `compiler/extensions/<language>` | the extensions `cpp`, `java`, `python`, `doc` and `xml`: Java sources, FreeMarker templates and tests of the generator |
-| `compiler/extensions/<language>/runtime` | the runtime libraries of C++, Java and Python with their unit tests and test objects |
+| `compiler/extensions/<language>` | the extensions `cpp`, `java`, `python`, `typescript`, `doc` and `xml`: Java sources, FreeMarker templates and tests of the generator |
+| `compiler/extensions/<language>/runtime` | the runtime libraries of C++, Java, Python and TypeScript with their unit tests and test objects |
 | `test/core` | tests of zserio core: schemas with expected errors and warnings |
 | `test/extensions` | tests of the generated code, one directory per test, each with its schemas and its `cpp`, `java` and `python` tests |
 | `test/data` | submodule [zserio-test-data](https://github.com/ndsev/zserio-test-data) with the schemas and data the tests share |
@@ -58,6 +58,9 @@ scripts/test.sh all-linux64-gcc
 
 Building a runtime library package, e.g. `cpp_rt-linux64-gcc`, also runs the unit tests of that runtime library.
 
+The opt-in [TypeScript target](../compiler/extensions/typescript/README.md#testing) uses `npm test` for
+runtime tests and `npm run test:integration` for generated code against the shared schemas and binary fixtures.
+
 ## Testing
 
 [`scripts/test.sh`](../scripts/test.sh) runs the tests of `test/core` and `test/extensions` with the release in
@@ -90,7 +93,8 @@ zserio core with a test in `test/core`.
 
 The workflows *Linux* ([`build_linux.yml`](https://github.com/ndsev/zserio/blob/master/.github/workflows/build_linux.yml)) and *Windows*
 ([`build_windows.yml`](https://github.com/ndsev/zserio/blob/master/.github/workflows/build_windows.yml)) build and test zserio in legs: `zserio` (core and
-the bundle, needed by every other leg), `cpp`, `java`, `python`, `doc` and `xml`. Two kinds of run exist:
+the standard bundle), `cpp`, `java`, `python`, `doc` and `xml`. The Linux `typescript` leg builds its
+own bundle with the opt-in generator, so the release compiler does not change. Two kinds of run exist:
 
 | Run | When | What runs |
 |-----|------|-----------|
@@ -163,6 +167,7 @@ the change, `-h` lists the types):
 |------|------------|----------------|
 | `core` | zserio core `X.Y.Z`, the version of a release | `ZserioVersion.java` and `EXPECTED_ZSERIO_VERSION_STRING` of every `*ExtensionVersion.java` |
 | `cpp`, `java`, `python`, `doc`, `xml` | each extension `A.B.C` | its `*ExtensionVersion.java`, for C++ also `CppRuntimeVersion.h` of the C++ runtime |
+| `typescript` | opt-in TypeScript extension and runtime `A.B.C` | `TypeScriptExtensionVersion.java`, `runtime/package.json` and `runtime/package-lock.json` |
 | `bin`, `json` | the binary and the JSON encoding | [Zserio Encoding Guide](ZserioEncodingGuide.md), [Zserio JSON Guide](ZserioJsonGuide.md) and the extension version files |
 
 What a major, minor or patch version promises to zserio users is described in the

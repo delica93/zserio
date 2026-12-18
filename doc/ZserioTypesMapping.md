@@ -6,6 +6,8 @@ Currently supported code generators and runtimes are:
 - **Java**
 - **C++**
 - **Python**
+- **[TypeScript](../compiler/extensions/typescript/README.md#type-mapping)** (experimental binary target;
+  its mapping is documented separately)
 
 ## Base Types
 

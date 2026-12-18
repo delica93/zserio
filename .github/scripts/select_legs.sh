@@ -3,12 +3,12 @@
 # Maps changed paths to the CI legs they can affect.
 #
 # Reads changed file paths (one per line, relative to the repository root) from stdin and prints
-# one "<leg>=true|false" line per leg: zserio, cpp, java, python, doc, xml. The zserio leg builds
-# the compiler every other leg needs, so it runs whenever any other leg runs.
+# one "<leg>=true|false" line per leg: zserio, cpp, java, python, typescript, doc, xml. The zserio leg
+# builds the standard compiler and runs whenever any other leg runs.
 #
 # Unknown paths run all legs, so a path missing here costs CI time, never coverage.
 
-LEGS=(cpp java python doc xml)
+LEGS=(cpp java python typescript doc xml)
 
 declare -A SELECTED
 for LEG in "${LEGS[@]}" ; do
@@ -47,6 +47,9 @@ select_path()
             ;;
         compiler/extensions/python/*)
             SELECTED[python]=1
+            ;;
+        compiler/extensions/typescript/*)
+            SELECTED[typescript]=1
             ;;
         compiler/extensions/doc/*)
             SELECTED[doc]=1

@@ -36,6 +36,7 @@ java -jar zserio.jar
     [-setDotExecutable <dotExec>]
     [-setTopLevelPackage <package>]
     [-src <source directory>]
+    [-typescript <output directory>]
     [-v,--version]
     [-withCodeComments|-withoutCodeComments]
     [-withCrossExtensionCheck|-withoutCrossExtensionCheck]
@@ -126,6 +127,11 @@ directories as in the Java `CLASSPATH` is not supported.
 > If the source path is `C:\zserio` and the input file is `com\acme\foo.zs`, Zserio will try parsing
 > `C:\zserio\com\acme\foo.zs`. If `foo.zs` contains the declaration `import com.acme.bar.*`, Zserio will
 > try parsing `C:\zserio\com\acme\bar.zs`.
+
+**`-typescript`**
+
+Generates TypeScript modules for binary serialization and deserialization. This option requires a compiler
+built with the [TypeScript extension](../compiler/extensions/typescript/README.md).
 
 **`-v`, `--version`**
 

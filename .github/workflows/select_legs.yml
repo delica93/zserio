@@ -20,6 +20,8 @@ on:
         value: ${{jobs.select.outputs.java}}
       python:
         value: ${{jobs.select.outputs.python}}
+      typescript:
+        value: ${{jobs.select.outputs.typescript}}
       doc:
         value: ${{jobs.select.outputs.doc}}
       xml:
@@ -52,6 +54,7 @@ jobs:
       cpp: ${{steps.select.outputs.cpp}}
       java: ${{steps.select.outputs.java}}
       python: ${{steps.select.outputs.python}}
+      typescript: ${{steps.select.outputs.typescript}}
       doc: ${{steps.select.outputs.doc}}
       xml: ${{steps.select.outputs.xml}}
       full: ${{steps.select.outputs.full}}
@@ -93,7 +96,7 @@ jobs:
             SELECTION="$(echo "${CHANGED_PATHS}" | .github/scripts/select_legs.sh)"
         else
             echo "Running all legs for ${EVENT_NAME} on ${REF_NAME}."
-            SELECTION="$(printf "%s=true\n" zserio cpp java python doc xml)"
+            SELECTION="$(printf "%s=true\n" zserio cpp java python typescript doc xml)"
         fi
 
         SELECTION="${SELECTION}"$'\n'"$(.github/scripts/select_run.sh "${EVENT_NAME}" "${REF_NAME}" \

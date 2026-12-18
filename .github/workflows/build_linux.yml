@@ -59,6 +59,10 @@ jobs:
     uses: "./.github/workflows/build_linux_python.yml"
     with:
       full: ${{ needs.legs.outputs.full == 'true' }}
+  typescript:
+    needs: [legs]
+    if: needs.legs.outputs.typescript == 'true'
+    uses: "./.github/workflows/build_linux_typescript.yml"
   doc:
     needs: [legs, zserio]
     if: needs.legs.outputs.doc == 'true'

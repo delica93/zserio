@@ -1,0 +1,27 @@
+name: Linux TypeScript
+
+on:
+  workflow_call:
+
+jobs:
+  typescript:
+    runs-on: ubuntu-22.04
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        submodules: recursive
+    - uses: actions/setup-java@v4
+      with:
+        distribution: temurin
+        java-version: "8"
+    - uses: actions/setup-node@v4
+      with:
+        node-version: "22"
+        cache: npm
+        cache-dependency-path: compiler/extensions/typescript/runtime/package-lock.json
+
+    # Keep the opt-in generator separate from the published compiler bundle.
+    - name: Build the TypeScript compiler and test the runtime
+      run: scripts/build.sh typescript typescript_rt zserio
+    - name: Test generated TypeScript against the shared binary fixtures
+      run: npm run test:integration --prefix compiler/extensions/typescript/runtime

@@ -29,6 +29,9 @@ together with generated Java sources.
 - **Python runtime library** - This Python project contains runtime library for Python extension which must be
 used together with generated Python sources.
 
+- **TypeScript extension and runtime** - The [TypeScript generator](../compiler/extensions/typescript/README.md)
+is a Java project. Its binary runtime is a separate npm package built using Node.js 20 or newer.
+
 - **XML extension** - This Java project contains XML generator.
 
 - **Doc extension** - This Java project contains HTML generator.
@@ -78,6 +81,8 @@ Package                  | Description
 `java_rt`                | Zserio Java extension runtime library.
 `python`                 | Zserio Python extension.
 `python_rt`              | Zserio Python extension runtime library.
+`typescript`             | Zserio TypeScript extension (opt-in, not included in `all-*`).
+`typescript_rt`          | Test and pack the TypeScript runtime under `distr/runtime_libs/typescript` (opt-in).
 `xml`                    | Zserio XML extension.
 `doc`                    | Zserio Documentation extension.
 `zserio`                 | Zserio bundle (Zserio Core packed together with all already built extensions).
@@ -104,6 +109,10 @@ The following command creates Zserio bundle jar with Python extension together w
 `distr` directory:
 
 `./build.sh core python python_rt zserio`
+
+To build a compiler with TypeScript support and its runtime package, use:
+
+`./build.sh core typescript typescript_rt zserio`
 
 The following command creates Zserio bundle jar with all available extensions together with all runtime
 libraries for linux64 platform in `distr` directory:
